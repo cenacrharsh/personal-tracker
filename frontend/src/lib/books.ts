@@ -58,23 +58,17 @@ export function topAuthors(books: Book[], n: number): { author: string; count: n
     .slice(0, n)
 }
 
-export type GoalPace =
+export type GoalStatus =
   | { kind: "reached"; extra: number }
-  | { kind: "ahead" | "behind"; by: number }
-  | { kind: "on-track" }
   | { kind: "missed"; short: number } // a past year that fell short
+  | { kind: "to-go"; left: number } // this year, not there yet
 
-// Where `count` books stand against the goal on `today`. Like Goodreads, the
-// schedule is the goal spread evenly over the year, rounded down.
-export function goalPace(count: number, goal: number, year: number, today: Date): GoalPace {
+// Where `count` books stand against the yearly goal. Only the year as a
+// whole counts: no ahead/behind schedule within it (the owner's choice).
+export function goalStatus(count: number, goal: number, year: number, thisYear: number): GoalStatus {
   if (count >= goal) return { kind: "reached", extra: count - goal }
-  if (year < today.getFullYear()) return { kind: "missed", short: goal - count }
-  const start = new Date(year, 0, 1).getTime()
-  const end = new Date(year + 1, 0, 1).getTime()
-  const expected = Math.floor((goal * (today.getTime() - start)) / (end - start))
-  if (count > expected) return { kind: "ahead", by: count - expected }
-  if (count < expected) return { kind: "behind", by: expected - count }
-  return { kind: "on-track" }
+  if (year < thisYear) return { kind: "missed", short: goal - count }
+  return { kind: "to-go", left: goal - count }
 }
 
 // "The Way of Kings (The Stormlight Archive, #1)" → "The Way of Kings".

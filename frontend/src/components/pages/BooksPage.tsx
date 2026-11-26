@@ -15,7 +15,7 @@ import {
   booksInYear,
   firstYear,
   genreCounts,
-  goalPace,
+  goalStatus,
   matchKey,
   monthCounts,
   searchTitle,
@@ -24,7 +24,7 @@ import {
   totalPages,
   yearCounts,
   yearOf,
-  type GoalPace,
+  type GoalStatus,
 } from "@/lib/books"
 import { MONTHS } from "@/lib/dates"
 import { BOOK_GENRE_COLORS, BOOK_GENRE_LABELS } from "@/lib/tokens"
@@ -39,21 +39,17 @@ type Filter = "all" | BookGenre | "untagged"
 
 const bookCount = (n: number) => `${n} ${n === 1 ? "book" : "books"}`
 
-function paceText(pace: GoalPace, count: number, goal: number, year: number): { title: string; sub: string } {
-  switch (pace.kind) {
+function statusText(status: GoalStatus, count: number, goal: number, year: number): { title: string; sub: string } {
+  switch (status.kind) {
     case "reached":
       return {
-        title: pace.extra > 0 ? `Goal beaten by ${bookCount(pace.extra)}` : "Goal reached",
+        title: status.extra > 0 ? `Goal beaten by ${bookCount(status.extra)}` : "Goal reached",
         sub: `${bookCount(count)} finished in ${year}`,
       }
     case "missed":
-      return { title: `${bookCount(count)} in ${year}`, sub: `${pace.short} short of the goal of ${goal}` }
-    case "ahead":
-      return { title: `${bookCount(pace.by)} ahead`, sub: `${goal - count} more to reach ${goal}` }
-    case "behind":
-      return { title: `${bookCount(pace.by)} behind`, sub: `${goal - count} more to reach ${goal}` }
-    case "on-track":
-      return { title: "Right on track", sub: `${goal - count} more to reach ${goal}` }
+      return { title: `${bookCount(count)} in ${year}`, sub: `${status.short} short of the goal of ${goal}` }
+    case "to-go":
+      return { title: `${bookCount(status.left)} to go`, sub: `${count} read so far · goal ${goal}` }
   }
 }
 
@@ -208,10 +204,10 @@ export function BooksPage() {
   const since = firstYear(books, thisYear)
   const perYear = Math.round(dated.length / (thisYear - since + 1))
   const authors = topAuthors(books, 3)
-  const pace = goalPace(yearBooks.length, goal, year, new Date())
-  const { title: paceTitle, sub: paceSub } = paceText(pace, yearBooks.length, goal, year)
+  const status = goalStatus(yearBooks.length, goal, year, thisYear)
+  const { title: statusTitle, sub: statusSub } = statusText(status, yearBooks.length, goal, year)
   const percent = (yearBooks.length / goal) * 100
-  const reached = pace.kind === "reached"
+  const reached = status.kind === "reached"
   const matches = (b: Book) => filter === "all" || (b.genre ?? "untagged") === filter
   const shownBooks = (allTime ? dated : yearBooks).filter(matches)
   // All time: one section per year, newest first.
@@ -364,22 +360,21 @@ export function BooksPage() {
                       className={cn(
                         "mt-1 text-lg leading-tight font-semibold tracking-tight md:text-xl",
                         reached && "text-emerald-300",
-                        pace.kind === "behind" && "text-amber-200",
-              )}
-                  >
-                    {paceTitle}
+                      )}
+                    >
+                      {statusTitle}
+                    </div>
+                    <div className="mt-0.5 text-sm text-muted-foreground">{statusSub}</div>
+                    <button
+                      type="button"
+                      onClick={() => setDialog("goal")}
+                      className="relative touch-target mt-2 inline-flex items-center gap-1 text-xs text-indigo-300 hover:text-indigo-200"
+                    >
+                      <Pencil className="size-3" />
+                      {goal} books a year
+                    </button>
                   </div>
-                  <div className="mt-0.5 text-sm text-muted-foreground">{paceSub}</div>
-                  <button
-                    type="button"
-                    onClick={() => setDialog("goal")}
-                    className="relative touch-target mt-2 inline-flex items-center gap-1 text-xs text-indigo-300 hover:text-indigo-200"
-                  >
-                    <Pencil className="size-3" />
-                    {goal} books a year
-                  </button>
                 </div>
-              </div>
               )}
               <dl className="mt-auto grid grid-cols-2 divide-x divide-border/60 border-t border-border/60">
                 <div className="px-4 py-3 md:px-5">

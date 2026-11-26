@@ -5,7 +5,7 @@ import {
   booksInYear,
   firstYear,
   genreCounts,
-  goalPace,
+  goalStatus,
   guessGenre,
   mainTitle,
   matchKey,
@@ -86,25 +86,19 @@ describe("stats", () => {
   })
 })
 
-describe("goalPace", () => {
-  const july1 = new Date(2026, 6, 1) // ~49.6% through the year → 5 of 12 expected
-
-  it("reports ahead, behind and on track against an even schedule", () => {
-    expect(goalPace(7, 12, 2026, july1)).toEqual({ kind: "ahead", by: 2 })
-    expect(goalPace(3, 12, 2026, july1)).toEqual({ kind: "behind", by: 2 })
-    expect(goalPace(5, 12, 2026, july1)).toEqual({ kind: "on-track" })
-  })
-
-  it("is on track at the very start of the year", () => {
-    expect(goalPace(0, 12, 2026, new Date(2026, 0, 1))).toEqual({ kind: "on-track" })
+describe("goalStatus", () => {
+  it("counts what's left of this year's goal", () => {
+    expect(goalStatus(6, 12, 2026, 2026)).toEqual({ kind: "to-go", left: 6 })
+    expect(goalStatus(0, 12, 2026, 2026)).toEqual({ kind: "to-go", left: 12 })
   })
 
   it("marks a reached goal and how far past it", () => {
-    expect(goalPace(14, 12, 2026, july1)).toEqual({ kind: "reached", extra: 2 })
+    expect(goalStatus(12, 12, 2026, 2026)).toEqual({ kind: "reached", extra: 0 })
+    expect(goalStatus(14, 12, 2025, 2026)).toEqual({ kind: "reached", extra: 2 })
   })
 
   it("marks a past year that fell short", () => {
-    expect(goalPace(9, 12, 2025, july1)).toEqual({ kind: "missed", short: 3 })
+    expect(goalStatus(9, 12, 2025, 2026)).toEqual({ kind: "missed", short: 3 })
   })
 })
 
