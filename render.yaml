@@ -20,3 +20,7 @@ services:
         sync: false
       - key: SIGNUP_ENABLED # "true" only while registering an account; off otherwise
         value: "false"
+      - key: RESEND_API_KEY # habit report emails (resend.com)
+        sync: false
+      - key: APP_URL # optional: frontend URL for the email's "Open tracker" link
+        sync: false

@@ -2,7 +2,7 @@ import { create } from "zustand"
 
 import { api } from "@/data/api"
 
-export type AuthUser = { id: string; email: string; name: string }
+export type AuthUser = { id: string; email: string; name: string; habitReports: boolean }
 
 type AuthStatus = "checking" | "authed" | "anon"
 
@@ -14,6 +14,7 @@ type AuthState = {
   login: (email: string, password: string) => Promise<void>
   signup: (name: string, email: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  setHabitReports: (on: boolean) => Promise<void>
 }
 
 export const useAuthStore = create<AuthState>()((set) => ({
@@ -51,6 +52,14 @@ export const useAuthStore = create<AuthState>()((set) => ({
     } finally {
       set({ user: null, status: "anon" })
     }
+  },
+
+  setHabitReports: async (on) => {
+    const { user } = await api<{ user: AuthUser }>("/auth/me", {
+      method: "PATCH",
+      body: JSON.stringify({ habitReports: on }),
+    })
+    set({ user })
   },
 }))
 

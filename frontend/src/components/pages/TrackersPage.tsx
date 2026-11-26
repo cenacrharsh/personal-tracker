@@ -36,7 +36,8 @@ type ActivityDef = {
 }
 
 // Per-activity characteristics. Adding a tracker is one more entry here; the
-// server stores entries for any tracker key.
+// server stores entries for any tracker key. Goals and limits are mirrored in
+// server/src/reports/habitReport.js for the habit report emails.
 const ACTIVITIES: Record<ActivityKey, ActivityDef> = {
   gym: {
     key: "gym", label: "Gym", icon: Dumbbell, polarity: "good", goal: WEEK_GOAL,

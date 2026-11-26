@@ -29,6 +29,7 @@ export function SettingsPage() {
 
   const user = useAuthStore((s) => s.user)
   const logout = useAuthStore((s) => s.logout)
+  const setHabitReports = useAuthStore((s) => s.setHabitReports)
 
   const onLogout = async () => {
     await logout()
@@ -48,14 +49,31 @@ export function SettingsPage() {
         <CardHeader>
           <CardTitle className="text-base">Account</CardTitle>
         </CardHeader>
-        <CardContent className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="truncate text-sm font-medium">{user?.name ?? "—"}</div>
-            <div className="truncate text-xs text-muted-foreground">{user?.email ?? ""}</div>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="truncate text-sm font-medium">{user?.name ?? "—"}</div>
+              <div className="truncate text-xs text-muted-foreground">{user?.email ?? ""}</div>
+            </div>
+            <Button variant="outline" onClick={onLogout}>
+              Log out
+            </Button>
           </div>
-          <Button variant="outline" onClick={onLogout}>
-            Log out
-          </Button>
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
+            <div className="min-w-0">
+              <Label className="text-xs text-muted-foreground">Habit report emails</Label>
+              <div className="text-sm font-medium">Weekly on Mondays, monthly on the 1st</div>
+            </div>
+            <Switch
+              checked={user?.habitReports ?? false}
+              onCheckedChange={(on) =>
+                setHabitReports(on).catch((e: unknown) =>
+                  toast.error(`Couldn't update habit reports: ${e instanceof Error ? e.message : "unknown error"}`),
+                )
+              }
+              aria-label="Email habit reports"
+            />
+          </div>
         </CardContent>
       </Card>
 

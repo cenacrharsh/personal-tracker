@@ -3,11 +3,11 @@ import bcrypt from "bcryptjs"
 
 import { User } from "../models/User.js"
 import { clearAuthCookie, requireAuth, setAuthCookie, signToken } from "../middleware/auth.js"
-import { loginSchema, signupSchema, validate } from "../validation.js"
+import { accountPatchSchema, loginSchema, signupSchema, validate } from "../validation.js"
 
 const router = Router()
 
-const publicUser = (u) => ({ id: u._id, email: u.email, name: u.name })
+const publicUser = (u) => ({ id: u._id, email: u.email, name: u.name, habitReports: u.habitReports })
 
 // Signup is the only unauthenticated write path into the database, and bcrypt
 // makes each call expensive on purpose. Closed unless explicitly enabled: turn
@@ -51,6 +51,12 @@ router.post("/logout", (req, res) => {
 
 router.get("/me", requireAuth, async (req, res) => {
   const user = await User.findById(req.userId)
+  if (!user) return res.status(401).json({ error: "Not authenticated" })
+  res.json({ user: publicUser(user) })
+})
+
+router.patch("/me", requireAuth, validate(accountPatchSchema), async (req, res) => {
+  const user = await User.findByIdAndUpdate(req.userId, { $set: req.body }, { new: true })
   if (!user) return res.status(401).json({ error: "Not authenticated" })
   res.json({ user: publicUser(user) })
 })

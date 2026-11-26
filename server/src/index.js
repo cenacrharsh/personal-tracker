@@ -17,6 +17,8 @@ import trackersRoutes from "./routes/trackers.js"
 import dataRoutes from "./routes/data.js"
 import vitalsRoutes from "./routes/vitals.js"
 import travelRoutes from "./routes/travel.js"
+import reportsRoutes from "./routes/reports.js"
+import { startReportTimer } from "./reports/send.js"
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   console.error("JWT_SECRET is missing or too short — set a random string of at least 32 characters (see .env.example).")
@@ -85,6 +87,7 @@ app.use("/api/trackers", requireAuth, trackersRoutes)
 app.use("/api/data", requireAuth, dataRoutes)
 app.use("/api/vitals", requireAuth, vitalsRoutes)
 app.use("/api/travel", requireAuth, travelRoutes)
+app.use("/api/reports", requireAuth, reportsRoutes)
 
 // Centralized error handler so async throws return JSON, not HTML.
 app.use((err, req, res, _next) => {
@@ -99,6 +102,7 @@ app.use((err, req, res, _next) => {
 connectDb(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/portfolio-tracker")
   .then(() => {
     app.listen(PORT, () => console.log(`API listening on http://localhost:${PORT}`))
+    startReportTimer()
   })
   .catch((e) => {
     console.error("Failed to connect to MongoDB:", e.message)

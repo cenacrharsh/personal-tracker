@@ -31,6 +31,17 @@ process.env.NODE_ENV = "test"
 // Signup is closed by default in production; the suite needs it to create users.
 process.env.SIGNUP_ENABLED = "true"
 
+// Capture habit report emails instead of calling Resend. The server runs in
+// this process, so stubbing fetch here reaches it.
+const sentEmails = []
+const realFetch = globalThis.fetch
+globalThis.fetch = (url, opts) => {
+  if (!String(url).startsWith("https://api.resend.com/")) return realFetch(url, opts)
+  sentEmails.push(JSON.parse(opts.body))
+  return Promise.resolve(new Response("{}", { status: 200 }))
+}
+process.env.RESEND_API_KEY = "test-key"
+
 await import("../src/index.js")
 
 // wait for server up
@@ -58,6 +69,22 @@ assert(r.status === 201 && r.json.user.email === "you@example.com", "signup crea
 
 r = await call("/auth/signup", { method: "POST", body: { name: "You", email: "you@example.com", password: "secret123" } })
 assert(r.status === 409, "duplicate signup returns 409")
+
+r = await call("/auth/me")
+assert(r.status === 200 && r.json.user.habitReports === false, "habit reports are off by default")
+r = await call("/auth/me", { method: "PATCH", body: { habitReports: true } })
+assert(r.status === 200 && r.json.user.habitReports === true, "habit reports can be switched on")
+r = await call("/auth/me", { method: "PATCH", body: { habitReports: "yes" } })
+assert(r.status === 400, "non-boolean habitReports is 400")
+r = await call("/auth/me")
+assert(r.json.user.habitReports === true, "habit reports setting persists")
+
+r = await call("/reports/catch-up", { method: "POST" })
+assert(r.status === 200 && r.json.sent.join() === "weekly,monthly", "app-open catch-up sends the pending weekly and monthly reports")
+assert(sentEmails.length === 2 && sentEmails[0].to[0] === "you@example.com", "report emails go to the account email")
+const emailsSoFar = sentEmails.length
+r = await call("/reports/catch-up", { method: "POST" })
+assert(r.json.sent.length === 0 && sentEmails.length === emailsSoFar, "catch-up doesn't resend a period already sent")
 
 // 3. portfolio: defaults before first save, then per-field PATCH
 r = await call("/portfolio")

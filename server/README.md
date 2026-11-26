@@ -26,7 +26,8 @@ accounts never see each other's data.
 ## API
 
 Auth (public): `POST /api/auth/signup`, `POST /api/auth/login`,
-`POST /api/auth/logout`, `GET /api/auth/me`.
+`POST /api/auth/logout`, `GET /api/auth/me`, `PATCH /api/auth/me` (auth
+required; `{ habitReports: boolean }`).
 
 Data (require auth cookie). Each write changes one item and nothing else:
 
@@ -38,9 +39,43 @@ Data (require auth cookie). Each write changes one item and nothing else:
 - `GET /api/snapshots`, `POST /api/snapshots`
 - `GET /api/vitals`, `PUT|DELETE /api/vitals/:date`
 - `POST /api/data/reset`
+- `POST /api/reports/catch-up` (sends any pending habit report; called on app open)
+
+## Habit report emails
+
+Users who switch on **Settings → Account → Habit report emails** get a summary
+of their trackers: wins, slips, and how each habit compares with the period
+before it.
+
+- **Weekly:** due Sunday 09:00 IST, covering that Mon–Sun week (so a short goal
+  can still be made up that day).
+- **Monthly:** due on the 1st at 09:00 IST, covering the month just ended.
+
+Two things send a due report, and each period goes out once
+(`users.reportsSent` records the last one sent):
+
+- A timer in the server checks every 5 minutes, so the email lands at ~09:00
+  if the server is awake then. Render's free tier sleeps after ~15 idle
+  minutes, so on time delivery needs the server kept awake (paid plan or an
+  uptime pinger hitting `/api/health`).
+- The app calls `POST /api/reports/catch-up` when it opens (or comes back to
+  the foreground), sending anything that fell due while the server slept.
+  Before 09:00 on the due day it sends nothing new.
+
+If nothing runs for a while, only the latest week and month are sent.
+
+Setup: create a [Resend](https://resend.com) account and API key, and set
+`RESEND_API_KEY` in Render → the API service → Environment (optionally
+`APP_URL` for the email's "Open tracker" link). Without a verified domain,
+Resend only delivers to the email you signed up with, so use the same address
+as your tracker login.
+
+Goals and limits are copied from the catalog in
+`frontend/src/components/pages/TrackersPage.tsx` into
+`src/reports/habitReport.js`. Change both when a tracker changes.
 
 ## Test
 
 ```
-node test/smoke.mjs   # boots the server against an in-memory MongoDB and exercises every route
+npm test   # smoke test against an in-memory MongoDB, plus habit report math
 ```

@@ -17,10 +17,12 @@ import { AuthPage } from "@/components/pages/AuthPage"
 import { usePortfolioStore } from "@/store/usePortfolioStore"
 import { useVitalsStore } from "@/store/useVitalsStore"
 import { useAuthStore } from "@/store/useAuthStore"
+import { api } from "@/data/api"
 
 export default function App() {
   const status = useAuthStore((s) => s.status)
   const checkAuth = useAuthStore((s) => s.checkAuth)
+  const habitReports = useAuthStore((s) => s.user?.habitReports ?? false)
 
   const hydrate = usePortfolioStore((s) => s.hydrate)
   const loaded = usePortfolioStore((s) => s.loaded)
@@ -47,6 +49,20 @@ export default function App() {
   useEffect(() => {
     if (status === "authed") void load()
   }, [status, load])
+
+  // Habit report emails go out from here: on open, on switching the setting on,
+  // and when an installed app comes back to the foreground (it isn't reloaded).
+  // Fire-and-forget — the server sends each period once, so extra calls are harmless.
+  useEffect(() => {
+    if (status !== "authed" || !habitReports) return
+    const catchUp = () => api("/reports/catch-up", { method: "POST" }).catch(() => {})
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void catchUp()
+    }
+    void catchUp()
+    document.addEventListener("visibilitychange", onVisible)
+    return () => document.removeEventListener("visibilitychange", onVisible)
+  }, [status, habitReports])
 
   return (
     <>

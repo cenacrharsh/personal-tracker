@@ -37,6 +37,10 @@ export const loginSchema = z.object({
   password: z.string().min(1, "password is required"),
 })
 
+export const accountPatchSchema = z.object({
+  habitReports: z.boolean(),
+})
+
 // --- portfolio ---
 
 const insuranceSchema = z.object({
