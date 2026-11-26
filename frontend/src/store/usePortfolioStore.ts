@@ -20,6 +20,7 @@ import { debounceSave, discardFailedSaves, flushSaves, trackSave } from "@/store
 import { useTrackersStore } from "@/store/useTrackersStore"
 import { useVitalsStore } from "@/store/useVitalsStore"
 import { useTravelStore } from "@/store/useTravelStore"
+import { useBooksStore } from "@/store/useBooksStore"
 
 export type {
   CreditCardConfig,
@@ -408,6 +409,7 @@ export const usePortfolioStore = create<PortfolioState>()((set, get) => {
       useTrackersStore.setState({ trackers: {}, loaded: false })
       useVitalsStore.setState({ reports: [] })
       useTravelStore.setState({ states: [], cities: [], loaded: false })
+      useBooksStore.setState({ books: [], goal: 12, loaded: false })
       // Then load the server's defaults; the screen is already cleared if this fails.
       await get().hydrate().catch(() => {})
     },

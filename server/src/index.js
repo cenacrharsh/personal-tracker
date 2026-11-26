@@ -17,6 +17,7 @@ import trackersRoutes from "./routes/trackers.js"
 import dataRoutes from "./routes/data.js"
 import vitalsRoutes from "./routes/vitals.js"
 import travelRoutes from "./routes/travel.js"
+import booksRoutes from "./routes/books.js"
 import reportsRoutes from "./routes/reports.js"
 import { startReportTimer } from "./reports/send.js"
 
@@ -87,6 +88,7 @@ app.use("/api/trackers", requireAuth, trackersRoutes)
 app.use("/api/data", requireAuth, dataRoutes)
 app.use("/api/vitals", requireAuth, vitalsRoutes)
 app.use("/api/travel", requireAuth, travelRoutes)
+app.use("/api/books", requireAuth, booksRoutes)
 app.use("/api/reports", requireAuth, reportsRoutes)
 
 // Centralized error handler so async throws return JSON, not HTML.

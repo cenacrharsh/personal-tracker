@@ -13,6 +13,7 @@ import { SettingsPage } from "@/components/pages/SettingsPage"
 import { TrackersPage } from "@/components/pages/TrackersPage"
 import { VitalsPage } from "@/components/pages/VitalsPage"
 import { TravelPage } from "@/components/pages/TravelPage"
+import { BooksPage } from "@/components/pages/BooksPage"
 import { AuthPage } from "@/components/pages/AuthPage"
 import { usePortfolioStore } from "@/store/usePortfolioStore"
 import { useVitalsStore } from "@/store/useVitalsStore"
@@ -94,6 +95,7 @@ export default function App() {
             <Route path="/trackers" component={TrackersPage} />
             <Route path="/vitals" component={VitalsPage} />
             <Route path="/travel" component={TravelPage} />
+            <Route path="/books" component={BooksPage} />
             <Route path="/settings" component={SettingsPage} />
             <Route>
               <Redirect to="/" />

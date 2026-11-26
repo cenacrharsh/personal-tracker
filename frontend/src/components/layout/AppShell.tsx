@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Link, useLocation } from "wouter"
 import {
+  BookOpen,
   CreditCard,
   Dumbbell,
   HeartPulse,
@@ -21,6 +22,7 @@ const NAV: { path: string; label: string; icon: typeof LayoutDashboard }[] = [
   { path: "/trackers", label: "Trackers", icon: Dumbbell },
   { path: "/vitals", label: "Vitals", icon: HeartPulse },
   { path: "/travel", label: "Travel", icon: Plane },
+  { path: "/books", label: "Books", icon: BookOpen },
   { path: "/settings", label: "Settings", icon: Settings },
 ]
 
@@ -92,7 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Mobile bottom nav */}
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border/60 bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
-        <div className="grid grid-cols-8">
+        <div className="grid grid-cols-9">
           {NAV.map(({ path, label, icon: Icon }) => {
             const active = isActive(path)
             return (
@@ -100,7 +102,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={path}
                 href={path}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-w-0 flex-col items-center gap-1 py-2.5 text-[10px] transition-colors max-[359px]:tracking-tighter ${
+                className={`flex min-w-0 flex-col items-center gap-1 py-2.5 text-[10px] transition-colors max-[399px]:text-[9px] max-[399px]:tracking-tighter ${
                   active ? "text-indigo-300" : "text-muted-foreground"
                 }`}
               >

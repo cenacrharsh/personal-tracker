@@ -148,3 +148,34 @@ export const travelCityPutSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
 })
+
+// --- books ---
+
+export const bookIdPattern = /^(gr|ol|m):[\w-]{1,40}$/
+
+const bookFields = {
+  title: z.string().trim().min(1, "title is required").max(300),
+  author: z.string().trim().max(300),
+  isbn13: z.string().regex(/^(\d{13})?$/, "isbn13 must be 13 digits"),
+  pages: z.number().int().min(0).max(100000),
+  // null = not looked up yet, "" = none found. https only: the app is served over https.
+  coverUrl: z
+    .union([z.literal(""), z.string().url().max(1000).startsWith("https://", "cover must be an https link")])
+    .nullable(),
+  dateRead: dateStr.nullable(),
+  rating: z.number().int().min(0).max(5),
+  genre: z.enum(["fiction", "nonfiction"]).nullable(),
+}
+
+export const bookPutSchema = z.object(bookFields)
+
+export const bookImportSchema = z.object({
+  books: z
+    .array(z.object({ id: z.string().regex(bookIdPattern, "invalid book id"), ...bookFields }))
+    .min(1, "no books to import")
+    .max(5000, "too many books"),
+})
+
+export const readingGoalSchema = z.object({
+  goal: z.number().int().min(1, "goal must be at least 1").max(1000),
+})

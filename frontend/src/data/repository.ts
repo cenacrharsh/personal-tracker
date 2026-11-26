@@ -1,6 +1,8 @@
 import { api } from "./api"
 import type {
   BillsData,
+  Book,
+  BooksData,
   CreditCardConfig,
   CreditCardsData,
   InsuranceDetails,
@@ -70,6 +72,13 @@ export const repository = {
       json("PUT", { name: city.name, stateCode: city.stateCode, lat: city.lat, lng: city.lng }),
     ),
   deleteTravelCity: (id: string) => api<void>(`/travel/cities/${encodeURIComponent(id)}`, json("DELETE")),
+
+  getBooks: () => api<BooksData>("/books"),
+  saveBook: ({ id, ...fields }: Book) => api<void>(`/books/${encodeURIComponent(id)}`, json("PUT", fields)),
+  deleteBook: (id: string) => api<void>(`/books/${encodeURIComponent(id)}`, json("DELETE")),
+  // Adds only the books not already saved; returns how many that was.
+  importBooks: (books: Book[]) => api<{ added: number }>("/books/import", json("POST", { books })),
+  setReadingGoal: (goal: number) => api<void>("/books/goal", json("PUT", { goal })),
 
   reset: () => api<void>("/data/reset", json("POST")),
 }

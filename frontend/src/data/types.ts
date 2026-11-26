@@ -134,3 +134,23 @@ export type TravelData = {
   states: string[] // region codes marked directly; cities mark their state implicitly
   cities: VisitedCity[]
 }
+
+export type BookGenre = "fiction" | "nonfiction"
+
+// A finished book.
+export type Book = {
+  id: string // "gr:<goodreads id>" | "ol:<open library work id>" | "m:<random>"
+  title: string
+  author: string
+  isbn13: string // "" when unknown
+  pages: number // 0 when unknown
+  coverUrl: string | null // null = not looked up yet, "" = none found
+  dateRead: string | null // "YYYY-MM-DD"; null = read, date unknown
+  rating: number // 1-5, 0 = unrated
+  genre: BookGenre | null // null = not tagged yet
+}
+
+export type BooksData = {
+  books: Book[]
+  goal: number // books per year
+}

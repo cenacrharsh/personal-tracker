@@ -48,6 +48,10 @@ export const CHART_PALETTE = [
   "#fb923c",
 ]
 
+// Books: fiction / non-fiction on covers, filters and the split bar.
+export const BOOK_GENRE_COLORS = { fiction: "#a855f7", nonfiction: "#f59e0b" } as const
+export const BOOK_GENRE_LABELS = { fiction: "Fiction", nonfiction: "Non-fiction" } as const
+
 // Travel map: each visited state/UT wears its own colour from the chart
 // palette (all >= 3:1 against the unvisited fill), picked so neighbours differ.
 export const TRAVEL_UNVISITED = "#262c34"

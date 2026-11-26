@@ -241,6 +241,57 @@ assert(r.status === 200 && r.json.removedCities === 0, "unmarking an unvisited s
 r = await call("/travel/cities/gn:1269920", { method: "DELETE" })
 assert(r.status === 200, "deleting an already-deleted city is a safe no-op")
 
+// 7d. books: goal, add/update/delete, import keeps existing books, validation
+r = await call("/books")
+assert(r.status === 200 && r.json.books.length === 0 && r.json.goal === 12, "books GET starts empty with a goal of 12")
+r = await call("/books/goal", { method: "PUT", body: { goal: 24 } })
+assert(r.status === 200, "reading goal PUT ok")
+r = await call("/books/goal", { method: "PUT", body: { goal: 0 } })
+assert(r.status === 400, "reading goal below 1 is 400")
+const dune = {
+  title: "Dune", author: "Frank Herbert", isbn13: "9780441172719", pages: 604,
+  coverUrl: null, dateRead: "2026-03-14", rating: 5, genre: "fiction",
+}
+r = await call("/books/ol:OL893415W", { method: "PUT", body: dune })
+assert(r.status === 200, "book PUT ok")
+r = await call("/books/ol:OL893415W", { method: "PUT", body: { ...dune, coverUrl: "https://covers.openlibrary.org/b/id/1-M.jpg" } })
+r = await call("/books")
+assert(
+  r.json.goal === 24 && r.json.books.length === 1 && r.json.books[0].id === "ol:OL893415W" &&
+    r.json.books[0].coverUrl === "https://covers.openlibrary.org/b/id/1-M.jpg" && r.json.books[0].genre === "fiction",
+  "books GET returns the goal and the updated book",
+)
+r = await call("/books/ol:OL893415W", { method: "PUT", body: { ...dune, coverUrl: "http://example.com/a.jpg" } })
+assert(r.status === 400, "non-https cover is 400")
+r = await call("/books/ol:OL893415W", { method: "PUT", body: { ...dune, genre: "poetry" } })
+assert(r.status === 400, "unknown genre is 400")
+r = await call("/books/ol:OL893415W", { method: "PUT", body: { ...dune, rating: 6 } })
+assert(r.status === 400, "rating above 5 is 400")
+r = await call("/books/bad%20id", { method: "PUT", body: dune })
+assert(r.status === 400, "invalid book id is 400")
+r = await call("/books/import", {
+  method: "POST",
+  body: {
+    books: [
+      { id: "ol:OL893415W", ...dune, title: "Changed by import" },
+      { id: "gr:5907", ...dune, title: "The Hobbit", isbn13: "", dateRead: null, rating: 0, genre: null },
+    ],
+  },
+})
+assert(r.status === 200 && r.json.added === 1, "import adds only the new book")
+r = await call("/books")
+assert(
+  r.json.books.length === 2 && r.json.books.find((b) => b.id === "ol:OL893415W").title === "Dune" &&
+    r.json.books.find((b) => b.id === "gr:5907").dateRead === null,
+  "import leaves existing books unchanged and keeps undated books",
+)
+r = await call("/books/import", { method: "POST", body: { books: [] } })
+assert(r.status === 400, "empty import is 400")
+r = await call("/books/gr:5907", { method: "DELETE" })
+assert(r.status === 200, "book DELETE ok")
+r = await call("/books/gr:5907", { method: "DELETE" })
+assert(r.status === 200, "deleting an already-deleted book is a safe no-op")
+
 // 8. isolation: a second user sees none of the first user's data
 cookie = ""
 r = await call("/auth/signup", { method: "POST", body: { name: "Her", email: "her@example.com", password: "secret123" } })
@@ -256,6 +307,9 @@ r = await call("/travel")
 assert(r.json.states.length === 0 && r.json.cities.length === 0, "second user has isolated (empty) travel")
 await call("/travel/states/GA", { method: "DELETE" })
 await call("/vitals/2025-06-01", { method: "DELETE" })
+r = await call("/books")
+assert(r.json.books.length === 0 && r.json.goal === 12, "second user has isolated (empty) books and default goal")
+await call("/books/ol:OL893415W", { method: "DELETE" })
 
 // 9. reset wipes current user's data
 r = await call("/auth/login", { method: "POST", body: { email: "you@example.com", password: "secret123" } })
@@ -266,6 +320,8 @@ r = await call("/cards")
 assert(r.json.creditCards.some((c) => c.id === "sbi"), "second user's DELETE did not remove first user's card")
 r = await call("/travel")
 assert(r.json.states.includes("GA") && r.json.cities.length === 1, "second user's DELETE did not remove first user's travel data")
+r = await call("/books")
+assert(r.json.books.length === 1, "second user's DELETE did not remove first user's book")
 r = await call("/data/reset", { method: "POST", headers: { Origin: "https://evil.example" } })
 assert(r.status === 403, "reset from a foreign origin is rejected (CSRF)")
 r = await call("/vitals")
@@ -282,6 +338,8 @@ r = await call("/vitals")
 assert(r.json.length === 0, "vitals cleared after reset")
 r = await call("/travel")
 assert(r.json.states.length === 0 && r.json.cities.length === 0, "travel cleared after reset")
+r = await call("/books")
+assert(r.json.books.length === 0 && r.json.goal === 12, "books cleared and goal back to 12 after reset")
 
 console.log("\nALL SMOKE TESTS PASSED")
 await mongo.stop()

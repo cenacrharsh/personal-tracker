@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema(
     habitReports: { type: Boolean, default: false }, // opt-in weekly/monthly habit emails
     // Period start ("YYYY-MM-DD") of the last report sent, so each goes out once.
     reportsSent: { weekly: String, monthly: String },
+    readingGoal: { type: Number, default: 12 }, // books per year, every year
   },
   { timestamps: true },
 )

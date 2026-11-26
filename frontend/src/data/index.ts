@@ -21,4 +21,7 @@ export type {
   VitalPanel,
   VisitedCity,
   TravelData,
+  Book,
+  BookGenre,
+  BooksData,
 } from "./types"
