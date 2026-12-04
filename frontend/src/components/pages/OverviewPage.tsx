@@ -30,7 +30,8 @@ import { RingProgress } from "@/components/primitives/RingProgress"
 import { Sparkline } from "@/components/primitives/Sparkline"
 import { AXIS_TICK, CHART_GRID_STROKE, CHART_TOOLTIP_STYLE } from "@/components/primitives/chart"
 import { daysUntil } from "@/lib/dates"
-import { formatCompactINR, formatINR, formatPercent } from "@/lib/money"
+import { PrivacyToggle } from "@/components/primitives/PrivacyToggle"
+import { formatPercent } from "@/lib/money"
 import {
   clampEmergencyMonths,
   computeCurrentAllocationPercents,
@@ -44,6 +45,7 @@ import {
 } from "@/lib/portfolioMath"
 import { ASSET_COLORS, ASSET_LABELS, goalColor } from "@/lib/tokens"
 import { usePortfolioStore } from "@/store/usePortfolioStore"
+import { useMoney } from "@/store/usePrivacyStore"
 import type { Snapshot } from "@/data"
 
 type Range = "1M" | "3M" | "1Y" | "ALL"
@@ -60,6 +62,7 @@ function filterSnapshotsByRange(snaps: Snapshot[], range: Range) {
 
 export function OverviewPage() {
   const store = usePortfolioStore()
+  const { formatINR, formatCompactINR } = useMoney()
   const [range, setRange] = useState<Range>("3M")
 
   const inputs: PortfolioInputs = useMemo(
@@ -210,6 +213,7 @@ export function OverviewPage() {
             Your wealth at a glance · {store.snapshots.length} day{store.snapshots.length === 1 ? "" : "s"} of history
           </p>
         </div>
+        <PrivacyToggle />
       </header>
 
       {/* Hero net worth card */}
@@ -562,6 +566,7 @@ function InsuranceCard({
       ? "text-amber-300"
       : "text-muted-foreground"
   const accentBar = tone === "indigo" ? "bg-indigo-500/40" : "bg-rose-500/40"
+  const { formatCompactINR } = useMoney()
 
   return (
     <Card className="overflow-hidden rounded-2xl border-border/60 bg-card/85">

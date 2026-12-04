@@ -2,9 +2,11 @@ import type { ReactNode } from "react"
 import { Banknote, Coins, LifeBuoy, LineChart, PieChart, ShieldAlert, Sparkles } from "lucide-react"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { NumberInput } from "@/components/forms/NumberInput"
-import { formatCompactINR, formatINR, formatPercent } from "@/lib/money"
+import { NumberInput, type NumberInputProps } from "@/components/forms/NumberInput"
+import { PrivacyToggle } from "@/components/primitives/PrivacyToggle"
+import { formatPercent } from "@/lib/money"
 import {
   clampEmergencyMonths,
   computeCurrentAllocationPercents,
@@ -22,6 +24,7 @@ import {
 } from "@/lib/portfolioMath"
 import { ASSET_COLORS, ASSET_LABELS, goalColor } from "@/lib/tokens"
 import { usePortfolioStore } from "@/store/usePortfolioStore"
+import { MASKED_AMOUNT, useMoney, usePrivacyStore } from "@/store/usePrivacyStore"
 
 function GroupCard({
   title,
@@ -38,6 +41,7 @@ function GroupCard({
   icon: ReactNode
   children: ReactNode
 }) {
+  const { formatCompactINR } = useMoney()
   return (
     <Card className="overflow-hidden rounded-2xl border-border/60 bg-card/85">
       <div className="h-1" style={{ background: accent }} />
@@ -108,8 +112,17 @@ function RowField({
   )
 }
 
+// While amounts are hidden the field shows a mask instead of the value; it
+// can't be edited until amounts are shown again.
+function AmountInput(props: NumberInputProps) {
+  const hidden = usePrivacyStore((s) => s.hidden)
+  if (hidden) return <Input value={MASKED_AMOUNT} disabled aria-label={props.ariaLabel} />
+  return <NumberInput {...props} />
+}
+
 export function HoldingsPage() {
   const store = usePortfolioStore()
+  const { formatCompactINR } = useMoney()
 
   const inputs: PortfolioInputs = {
     age: store.age,
@@ -204,11 +217,14 @@ export function HoldingsPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Holdings</h1>
-        <p className="text-sm text-muted-foreground">
-          Edit invested amounts. Updates auto-save and snapshot for trend charts.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Holdings</h1>
+          <p className="text-sm text-muted-foreground">
+            Edit invested amounts. Updates auto-save and snapshot for trend charts.
+          </p>
+        </div>
+        <PrivacyToggle />
       </header>
 
       <NetWorthHero
@@ -233,7 +249,7 @@ export function HoldingsPage() {
           icon={<LineChart className="size-5" />}
         >
           <Field label="Total invested">
-            <NumberInput
+            <AmountInput
               value={store.zerodhaTotal}
               onChange={store.setZerodhaTotal}
               min={0}
@@ -242,7 +258,7 @@ export function HoldingsPage() {
             />
           </Field>
           <Field label="Gold ETFs" hint="Subset of total">
-            <NumberInput
+            <AmountInput
               value={store.zerodhaGoldEtf}
               onChange={store.setZerodhaGoldEtf}
               min={0}
@@ -252,7 +268,7 @@ export function HoldingsPage() {
           </Field>
           {store.silverEnabled ? (
             <Field label="Silver ETFs" hint="Subset of total">
-              <NumberInput
+              <AmountInput
                 value={store.zerodhaSilverEtf}
                 onChange={store.setZerodhaSilverEtf}
                 min={0}
@@ -277,7 +293,7 @@ export function HoldingsPage() {
           icon={<LineChart className="size-5" />}
         >
           <Field label="Total invested">
-            <NumberInput
+            <AmountInput
               value={store.mfTotal}
               onChange={store.setMfTotal}
               min={0}
@@ -286,7 +302,7 @@ export function HoldingsPage() {
             />
           </Field>
           <Field label="Gold MFs" hint="Subset of total">
-            <NumberInput
+            <AmountInput
               value={store.mfGold}
               onChange={store.setMfGold}
               min={0}
@@ -296,7 +312,7 @@ export function HoldingsPage() {
           </Field>
           {store.silverEnabled ? (
             <Field label="Silver MFs" hint="Subset of total">
-              <NumberInput
+              <AmountInput
                 value={store.mfSilver}
                 onChange={store.setMfSilver}
                 min={0}
@@ -321,7 +337,7 @@ export function HoldingsPage() {
           icon={<Banknote className="size-5" />}
         >
           <RowField label="Fixed Deposits">
-            <NumberInput
+            <AmountInput
               value={store.fdAmount}
               onChange={store.setFdAmount}
               min={0}
@@ -330,7 +346,7 @@ export function HoldingsPage() {
             />
           </RowField>
           <RowField label="Recurring Deposits">
-            <NumberInput
+            <AmountInput
               value={store.rdAmount}
               onChange={store.setRdAmount}
               min={0}
@@ -339,7 +355,7 @@ export function HoldingsPage() {
             />
           </RowField>
           <RowField label="EPF / PPF">
-            <NumberInput
+            <AmountInput
               value={store.epfPpfAmount}
               onChange={store.setEpfPpfAmount}
               min={0}
@@ -348,7 +364,7 @@ export function HoldingsPage() {
             />
           </RowField>
           <RowField label="Bonds">
-            <NumberInput
+            <AmountInput
               value={store.bondsAmount}
               onChange={store.setBondsAmount}
               min={0}
@@ -357,7 +373,7 @@ export function HoldingsPage() {
             />
           </RowField>
           <RowField label="NPS">
-            <NumberInput
+            <AmountInput
               value={store.npsAmount}
               onChange={store.setNpsAmount}
               min={0}
@@ -375,7 +391,7 @@ export function HoldingsPage() {
           icon={<LifeBuoy className="size-5" />}
         >
           <RowField label="Savings / Liquid">
-            <NumberInput
+            <AmountInput
               value={store.currentEmergencyFund}
               onChange={store.setCurrentEmergencyFund}
               min={0}
@@ -384,7 +400,7 @@ export function HoldingsPage() {
             />
           </RowField>
           <RowField label="Fixed Deposits">
-            <NumberInput
+            <AmountInput
               value={store.emergencyFdAmount}
               onChange={store.setEmergencyFdAmount}
               min={0}
@@ -393,7 +409,7 @@ export function HoldingsPage() {
             />
           </RowField>
           <RowField label="Recurring Deposits">
-            <NumberInput
+            <AmountInput
               value={store.emergencyRdAmount}
               onChange={store.setEmergencyRdAmount}
               min={0}
@@ -402,7 +418,7 @@ export function HoldingsPage() {
             />
           </RowField>
           <RowField label="Monthly expenses" hint="Used for coverage below">
-            <NumberInput
+            <AmountInput
               value={store.monthlyExpenses}
               onChange={store.setMonthlyExpenses}
               min={0}
@@ -462,6 +478,7 @@ export function HoldingsPage() {
 function EquitySplitCard({ split }: { split: EquitySplit }) {
   const fundColor = ASSET_COLORS.equity
   const stockColor = "#f472b6"
+  const { formatCompactINR } = useMoney()
   const empty = split.total <= 0
   const statusTone = split.withinCap
     ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
@@ -579,6 +596,7 @@ type ClassTile = {
 function NetWorthHero({ netWorth, tiles }: { netWorth: number; tiles: ClassTile[] }) {
   const segments = tiles.filter((t) => t.amount > 0)
   const totalForBar = segments.reduce((acc, t) => acc + t.amount, 0)
+  const { formatINR, formatCompactINR } = useMoney()
 
   return (
     <Card className="overflow-hidden rounded-3xl border-border/60 bg-gradient-to-br from-card via-card to-card/60">
@@ -637,6 +655,7 @@ function NetWorthHero({ netWorth, tiles }: { netWorth: number; tiles: ClassTile[
 
 function ClassStatTile({ tile }: { tile: ClassTile }) {
   const color = ASSET_COLORS[tile.key]
+  const { formatCompactINR } = useMoney()
   const drift = tile.currentPct - tile.targetPct
   const onTarget = Math.abs(drift) < 0.5
   const driftLabel = onTarget
